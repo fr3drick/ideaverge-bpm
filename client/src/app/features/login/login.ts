@@ -16,7 +16,7 @@ import { errorMessage } from '../../core/auth.interceptor';
     <div class="wrap">
       <mat-card class="card">
         <div class="head">
-          <mat-icon class="logo">organisation</mat-icon>
+          <mat-icon class="logo">account_tree</mat-icon>
           <h1>IdeaVerge BPM</h1>
           <p class="muted">Sign in to manage your organisation's processes</p>
         </div>
@@ -41,14 +41,12 @@ import { errorMessage } from '../../core/auth.interceptor';
         </form>
 
         <div class="divider"><span>New to IdeaVerge BPM?</span></div>
-        <a mat-stroked-button color="primary" class="full register" routerLink="/signup">
-          <mat-icon>add_business</mat-icon>
-          Register your organisation
-        </a>
-        <p class="register-note">
-          For organisation owners and administrators setting up a new organisation. Employees and other
-          staff are added by their own organisation — ask your administrator for an invite.
-        </p>
+        <div class="register-row">
+          <a mat-stroked-button color="primary" class="register" routerLink="/signup">
+            <mat-icon>add_business</mat-icon>
+            Register your organisation
+          </a>
+        </div>
       </mat-card>
     </div>
   `,
@@ -67,8 +65,12 @@ import { errorMessage } from '../../core/auth.interceptor';
     .forgot a:hover { text-decoration: underline; }
     .divider { display: flex; align-items: center; gap: 12px; margin: 22px 0 16px; color: #90a4ae; font-size: 12px; }
     .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #e0e4e8; }
-    a.register { height: 44px; }
-    .register-note { font-size: 12px; color: #78909c; line-height: 1.5; margin-top: 12px; text-align: center; }
+    /* Not full width: it is the secondary path off this page, and sized like
+       the primary Sign in button it competed with it. The explanation that
+       used to sit under it is on the registration page itself. */
+    .register-row { display: flex; justify-content: center; }
+    a.register { height: 36px; font-size: 13px; padding: 0 16px; }
+    a.register mat-icon { font-size: 18px; width: 18px; height: 18px; margin-right: 4px; }
   `,
 })
 export class LoginComponent {

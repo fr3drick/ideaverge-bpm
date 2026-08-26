@@ -33,7 +33,7 @@ interface NavItem {
     <mat-sidenav-container class="container">
       <mat-sidenav mode="side" [opened]="sidenavOpen()" class="sidenav">
         <div class="brand">
-          <mat-icon>organisation</mat-icon>
+          <mat-icon>account_tree</mat-icon>
           <span>IdeaVerge BPM</span>
         </div>
         @if (auth.user()?.organisation; as organisation) {

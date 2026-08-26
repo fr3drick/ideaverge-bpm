@@ -39,6 +39,15 @@ interface Resume {
   template: `
     <div class="wrap">
       <mat-card class="card">
+        @if (step() !== 'done') {
+          <!-- Registration is several steps long and reached from sign-in, so
+               there has to be a visible way back that is not the browser
+               button. Hidden on the confirmation step, which has its own
+               "Go to sign in" and nothing left to go back to. -->
+          <a mat-button class="back" routerLink="/login">
+            <mat-icon>arrow_back</mat-icon> Back to sign in
+          </a>
+        }
         @if (step() === 'done') {
           <div class="head">
             <mat-icon class="logo ok">how_to_reg</mat-icon>
@@ -210,6 +219,18 @@ interface Resume {
     </div>
   `,
   styles: `
+    .back {
+      /* inline-flex + margin-right:auto rather than align-self, which needs a
+         flex parent mat-card does not reliably give us. */
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin: -8px auto 4px -8px;
+      font-size: 13px;
+      color: #607d8b;
+      text-transform: none;
+    }
+    .back mat-icon { font-size: 18px; width: 18px; height: 18px; }
     .wrap { min-height: 100vh; display: grid; place-items: center; background: linear-gradient(160deg, #e3f2fd, #f6f7f9 60%); padding: 16px; }
     .card { width: 100%; max-width: 560px; padding: 32px; }
     .head { text-align: center; margin-bottom: 20px; }
