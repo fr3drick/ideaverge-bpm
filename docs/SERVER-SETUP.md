@@ -9,11 +9,14 @@ relative `/api` calls need no CORS.
 
 ## 1. Runtime and database
 
+The current host (150.230.125.111) already runs Node 22, MongoDB 8 and
+**Apache** — it also hosts School BPM on port 4100. Apache owns 80/443 there,
+so these instructions use Apache rather than nginx. On a fresh host, install
+Node 22, MongoDB 8 and Apache with `proxy`, `proxy_http`, `ssl`, `rewrite` and
+`headers` enabled.
+
 ```bash
-sudo apt update && sudo apt install -y nginx
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt install -y nodejs
-# MongoDB 8 — follow the current mongodb.com instructions for the distro
-sudo systemctl enable --now mongod
+sudo a2enmod proxy proxy_http ssl rewrite headers && sudo systemctl reload apache2
 ```
 
 ## 2. Application user and directory
@@ -50,7 +53,7 @@ MAIL_WORKER_ENABLED=true
 NUDGE_COOLDOWN_HOURS=12
 ```
 
-`TRUST_PROXY=1` matters: nginx terminates TLS, and without it every request
+`TRUST_PROXY=1` matters: Apache terminates TLS, and without it every request
 appears to come from 127.0.0.1, which breaks the rate limiter's IP ceiling.
 
 ## 4. systemd
@@ -79,42 +82,49 @@ WantedBy=multi-user.target
 sudo systemctl daemon-reload && sudo systemctl enable --now ideaverge-bpm
 ```
 
-## 5. nginx and TLS
+## 5. Apache and TLS
 
-`/etc/nginx/sites-available/workflow.idverge.com.ng`:
+`/etc/apache2/sites-available/ideaverge-bpm.conf` — same shape as the School
+BPM vhost already on this host, pointed at port 4300:
 
-```nginx
-server {
-    server_name workflow.idverge.com.ng;
-    client_max_body_size 2m;
-
-    location / {
-        proxy_pass http://127.0.0.1:4300;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
+```apache
+<VirtualHost *:80>
+    ServerName workflow.idverge.com.ng
+    RewriteEngine on
+    RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
+    RewriteRule ^ https://workflow.idverge.com.ng%{REQUEST_URI} [END,NE,R=permanent]
+    ErrorLog ${APACHE_LOG_DIR}/ideaverge-error.log
+    CustomLog ${APACHE_LOG_DIR}/ideaverge-access.log combined
+</VirtualHost>
 ```
+
+The `.well-known` exclusion matters: without it the HTTP-01 challenge is
+redirected to HTTPS before certbot can answer it, and issuance fails on a
+host that has no certificate yet.
+
+Add the TLS vhost after certbot has issued the certificate:
 
 ```bash
-sudo ln -s /etc/nginx/sites-available/workflow.idverge.com.ng /etc/nginx/sites-enabled/
-sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d workflow.idverge.com.ng
+sudo a2ensite ideaverge-bpm && sudo apache2ctl configtest && sudo systemctl reload apache2
+sudo certbot --apache -d workflow.idverge.com.ng
 ```
 
-Point an A record for `workflow` at the server before running certbot, or the
-HTTP-01 challenge fails.
+**Point an A record for `workflow` at the server first**, or the HTTP-01
+challenge has nowhere to land.
+
+`TRUST_PROXY=1` plus Apache's `RequestHeader set X-Forwarded-Proto "https"`
+are what keep `req.ip` honest behind the proxy; without them every request
+looks like it came from 127.0.0.1 and the rate limiter's IP ceiling is
+meaningless.
 
 If the host is Oracle Cloud, its instances also carry an iptables REJECT rule
 that blocks 80/443 regardless of the security list — remove it, or nothing
-reaches nginx.
+reaches Apache.
 
 ## 6. First run
 
 ```bash
-cd /opt/ideaverge-bpm && node src/seed.js     # platform admin + demo tenants
+cd /opt/ideaverge-bpm && set -a && . ./.env && set +a && node src/seed.js
 ```
 
 Change the seeded passwords immediately, or drop the demo tenants and onboard
