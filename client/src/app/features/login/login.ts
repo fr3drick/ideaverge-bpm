@@ -17,7 +17,7 @@ import { errorMessage } from '../../core/auth.interceptor';
       <mat-card class="card">
         <div class="head">
           <mat-icon class="logo">organisation</mat-icon>
-          <h1>IdeaVerge IdeaVerge BPM</h1>
+          <h1>IdeaVerge BPM</h1>
           <p class="muted">Sign in to manage your organisation's processes</p>
         </div>
         <form [formGroup]="form" (ngSubmit)="submit()">

@@ -14,7 +14,7 @@ function provider() {
   return (process.env.MAIL_PROVIDER || 'console').toLowerCase();
 }
 
-/** "IdeaVerge IdeaVerge BPM <notifications@example.com>" -> the address only. */
+/** "IdeaVerge BPM <notifications@example.com>" -> the address only. */
 function fromAddress() {
   const raw = process.env.MAIL_FROM || 'IdeaVerge BPM <no-reply@localhost>';
   const match = raw.match(/<([^>]+)>/);
